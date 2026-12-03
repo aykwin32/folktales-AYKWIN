@@ -28,7 +28,7 @@ os.system('cls' if os.name == 'nt' else 'clear')
 print(ascii_art)
 def specinput(text):
     sys.stdout.write("╔" + (columns - 4) * "─" + "╗\n")
-    sys.stdout.write("| " + text + ((columns - (len(text) + 4)) * " ") + "|\n")
+    sys.stdout.write("| " + text + ((columns - (len(text) + 5)) * " ") + "|\n")
     sys.stdout.write("|" + (columns - 34) * " " + "[Press Enter to continue...]" + "  |\n")
     sys.stdout.write("╚" + (columns - 4) * "─" + "╝\n")
     sys.stdout.flush()
@@ -36,19 +36,30 @@ def specinput(text):
     return input(inputtext)
 def game():
     global game_running
-    specinput("Adventurer! There you are! The Kyng requests you!")
+    specinput(" [PEASANT] Adventurer! There you are! The Kyng requests you!")
     time.sleep(0.1)
-    specinput("Perhaps you need a weapon...")
-    specinput("I hadn't considered you didn't have one.")
-    specinput("Here, take this simple dagger.")
+    specinput(" [PEASANT] Perhaps you need a weapon...")
+    specinput(" [PEASANT] I hadn't considered you didn't have one.")
+    specinput(" [PEASANT] Here, take this simple dagger.")
+    specinput(" [YOU] Thank you!")
+    print("... Loading Game ...")
+    time.sleep(0.5)
+    print(" Hint: You can type 'exit' at any time to quit the game.")
+    time.sleep(0.5)
+    print(" Hint: You can type 'help' at any time to get a list of commands.")
+    time.sleep(0.5)
+    print(" Hint: You can type 'inventory' at any time to see your inventory.")
+    time.sleep(0.5)
+    print(" Hint: Go to the castle!")
+    specinput(" [PEASANT] Good luck adventurer!")
+
+
 def main():
     global game_running
-    while game_running:
-        try:
-            game()
-        except KeyboardInterrupt:
-            game_running = False
-            break
+    try:
+        game()
+    except KeyboardInterrupt:
+        game_running = False
     os.system('cls' if os.name == 'nt' else 'clear')
     print("\nUntil next time, adventurer!")
 if __name__ == "__main__":
