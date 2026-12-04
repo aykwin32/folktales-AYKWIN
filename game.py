@@ -185,11 +185,11 @@ def main():
     game()
 
 def update_terminal_size():
-    global columns, lines
+    global columns, lines, old_columns, old_lines, ascii_art
+    old_columns, old_lines = columns, lines
     while game_running:
-        new_columns, new_lines = shutil.get_terminal_size()
-        if (new_columns, new_lines) != (columns, lines):
-            columns, lines = new_columns, new_lines
+        columns, lines = shutil.get_terminal_size()
+        if (old_columns, old_lines) != (columns, lines):
             ascii_art = rf"""
 ╔{(columns - 3) * "─"}╗
 │{math.floor((columns - 71 - 2)/2) * " "}    _         _              _            _                _ _       _ {math.floor((columns - 71 - 2)/2) * " "}│
