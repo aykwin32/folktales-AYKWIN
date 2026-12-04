@@ -3,6 +3,8 @@ import sys
 import shutil
 import os
 import math
+import threading as t 
+import re
 
 """
 The Land of Aykoria, a poor kingdom with a pitiful king, needs your help! Can you save them?
@@ -23,10 +25,18 @@ You turn, and nobody's there. Just the king and the jester, dancing about.
 You walk out of the castle, heading to the road to Willisford.
 
 """
-
+columns, lines = shutil.get_terminal_size()
 
 spellcheckoff = False
-
+ascii_art = rf"""╔{(columns - 3) * "─"}╗
+│{math.floor((columns - 71 - 2)/2) * " "}    _         _              _            _                _ _       _ {math.floor((columns - 71 - 2)/2) * " "}│
+│{math.floor((columns - 71 - 2)/2) * " "}   / \  _   _| | _____  _ __(_) __ _     / \__      ____ _(_) |_ ___| |{math.floor((columns - 71 - 2)/2) * " "}│
+│{math.floor((columns - 71 - 2)/2) * " "}  / _ \| | | | |/ / _ \| '__| |/ _` |   / _ \ \ /\ / / _` | | __/ __| |{math.floor((columns - 71 - 2)/2) * " "}│
+│{math.floor((columns - 71 - 2)/2) * " "} / ___ \ |_| |   < (_) | |  | | (_| |  / ___ \ V  V / (_| | | |_\__ \_|{math.floor((columns - 71 - 2)/2) * " "}│
+│{math.floor((columns - 71 - 2)/2) * " "}/_/   \_\__, |_|\_\___/|_|  |_|\__,_| /_/   \_\_/\_/ \__,_|_|\__|___(_){math.floor((columns - 71 - 2)/2) * " "}│
+│{math.floor((columns - 71 - 2)/2) * " "}        |___/                                                          {math.floor((columns - 71 - 2)/2) * " "}│
+╚{(columns - 3) * "─"}╝
+"""
 try:
     from spellchecker import SpellChecker
     spell = SpellChecker()
@@ -56,21 +66,8 @@ for i in range(5):
     sys.stdout.flush()
     time.sleep(0.1)
 time.sleep(0.5)
-ascii_art = rf"""
-╔{(columns - 3) * "─"}╗
-│{math.floor((columns - 71 - 2)/2) * " "}    _         _              _            _                _ _       _ {math.floor((columns - 71 - 2)/2) * " "}│
-│{math.floor((columns - 71 - 2)/2) * " "}   / \  _   _| | _____  _ __(_) __ _     / \__      ____ _(_) |_ ___| |{math.floor((columns - 71 - 2)/2) * " "}│
-│{math.floor((columns - 71 - 2)/2) * " "}  / _ \| | | | |/ / _ \| '__| |/ _` |   / _ \ \ /\ / / _` | | __/ __| |{math.floor((columns - 71 - 2)/2) * " "}│
-│{math.floor((columns - 71 - 2)/2) * " "} / ___ \ |_| |   < (_) | |  | | (_| |  / ___ \ V  V / (_| | | |_\__ \_|{math.floor((columns - 71 - 2)/2) * " "}│
-│{math.floor((columns - 71 - 2)/2) * " "}/_/   \_\__, |_|\_\___/|_|  |_|\__,_| /_/   \_\_/\_/ \__,_|_|\__|___(_){math.floor((columns - 71 - 2)/2) * " "}│
-│{math.floor((columns - 71 - 2)/2) * " "}        |___/                                                          {math.floor((columns - 71 - 2)/2) * " "}│
-╚{(columns - 3) * "─"}╝
-"""
 os.system('cls' if os.name == 'nt' else 'clear')
 print(ascii_art)
-import os
-import re
-import sys
 
 # Regex pattern to match ANSI escape sequences
 ANSI_ESCAPE = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
@@ -80,15 +77,13 @@ def visible_len(s):
 
 def specinput(text):
     os.system('cls' if os.name == 'nt' else 'clear')
-    print(ascii_art)
     padding = max(0, columns - (visible_len(text) + 5))
-    
+    print(ascii_art)
     sys.stdout.write("╔" + (columns - 4) * "─" + "╗\n")
     sys.stdout.write("| " + text + (padding * " ") + "|\n")
     sys.stdout.write("|" + (columns - 34) * " " + "[Press Enter to continue...]" + "  |\n")
     sys.stdout.write("╚" + (columns - 4) * "─" + "╝\n")
     sys.stdout.flush()
-    
     inputtext = sys.stdin.readline().rstrip('\n')
     return inputtext
 
@@ -113,10 +108,12 @@ def game():
     startup()
     specinput(" [PEASANT] Good luck adventurer!")
     while game_running:
+        print(ascii_art)
         command_loop()
-        columns, lines = shutil.get_terminal_size()
 def command_loop():
-    global game_running
+    global game_running, spellcheckoff, columns, lines, ascii_art
+    columns, lines = shutil.get_terminal_size()
+    print(ascii_art)
     detectempty = specinput(" Hint: Ready for the next command. ('\033[3mhelp\033[23m' to see commands)").strip()
     if not detectempty:
         return
@@ -151,7 +148,6 @@ def command_loop():
             pass
         else:
             specinput(" Invalid command. Type 'help' for a list of commands.")
-            command_loop()
     else:
 
         #
@@ -183,13 +179,43 @@ def command_loop():
         else:
             specinput(" Invalid command. Type 'help' for a list of commands.")
             command_loop()
+
 def main():
     global game_running
+    game()
+
+def update_terminal_size():
+    global columns, lines
+    while game_running:
+        new_columns, new_lines = shutil.get_terminal_size()
+        if (new_columns, new_lines) != (columns, lines):
+            columns, lines = new_columns, new_lines
+            ascii_art = rf"""
+╔{(columns - 3) * "─"}╗
+│{math.floor((columns - 71 - 2)/2) * " "}    _         _              _            _                _ _       _ {math.floor((columns - 71 - 2)/2) * " "}│
+│{math.floor((columns - 71 - 2)/2) * " "}   / \  _   _| | _____  _ __(_) __ _     / \__      ____ _(_) |_ ___| |{math.floor((columns - 71 - 2)/2) * " "}│
+│{math.floor((columns - 71 - 2)/2) * " "}  / _ \| | | | |/ / _ \| '__| |/ _` |   / _ \ \ /\ / / _` | | __/ __| |{math.floor((columns - 71 - 2)/2) * " "}│
+│{math.floor((columns - 71 - 2)/2) * " "} / ___ \ |_| |   < (_) | |  | | (_| |  / ___ \ V  V / (_| | | |_\__ \_|{math.floor((columns - 71 - 2)/2) * " "}│
+│{math.floor((columns - 71 - 2)/2) * " "}/_/   \_\__, |_|\_\___/|_|  |_|\__,_| /_/   \_\_/\_/ \__,_|_|\__|___(_){math.floor((columns - 71 - 2)/2) * " "}│
+│{math.floor((columns - 71 - 2)/2) * " "}        |___/                                                          {math.floor((columns - 71 - 2)/2) * " "}│
+╚{(columns - 3) * "─"}╝
+"""
+        time.sleep(0.5)
+if __name__ == "__main__":
+    worker1 = t.Thread(target=main, daemon=True)
+    worker2 = t.Thread(target=update_terminal_size, daemon=True)
+
+    worker1.start()
+    worker2.start()
+
     try:
-        game()
+        # 2. Keep the main thread active inside the try block to catch Ctrl+C
+        while worker1.is_alive() and worker2.is_alive():
+            time.sleep(0.1)
     except KeyboardInterrupt:
         game_running = False
-    os.system('cls' if os.name == 'nt' else 'clear')
-    print("\nUntil next time, adventurer!")
-if __name__ == "__main__":
-    main()
+        # 3. Give threads a moment to finish their current loop cleanly
+        worker1.join(timeout=1.0)
+        worker2.join(timeout=1.0)
+        os.system('cls' if os.name == 'nt' else 'clear')
+        print("\nUntil next time, adventurer!")
