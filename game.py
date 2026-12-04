@@ -114,6 +114,7 @@ def game():
     specinput(" [PEASANT] Good luck adventurer!")
     while game_running:
         command_loop()
+        columns, lines = shutil.get_terminal_size()
 def command_loop():
     global game_running
     detectempty = specinput(" Hint: Ready for the next command. ('\033[3mhelp\033[23m' to see commands)").strip()
